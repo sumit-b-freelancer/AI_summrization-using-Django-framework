@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline AI Summarizer</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --secondary-dark: #1e293b;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-teal: #06b6d4;
+            --text-light: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --hover-bg: rgba(56, 70, 97, 0.5);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary-dark));
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 0;
+        }
+        
+        .navbar {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .navbar-brand i {
+            color: var(--accent-blue);
+        }
+        
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .nav-link:hover {
+            color: var(--text-light);
+        }
+        
+        .hero-section {
+            padding: 4rem 1rem;
+            text-align: center;
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.7));
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+        
+        .container-main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent-blue);
+        }
+        
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-description {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .main-content {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .card-header {
+            background: rgba(15, 23, 42, 0.7);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+        }
+        
+        .nav-tabs {
+            border-bottom: none;
+            margin-bottom: -1rem;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--text-muted);
+            border: none;
+            border-radius: 8px 8px 0 0;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            color: var(--text-light);
+            background: var(--hover-bg);
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--text-light);
+            background: transparent;
+            border: none;
+            position: relative;
+        }
+        
+        .nav-tabs .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-blue);
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .tab-content {
+            padding: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            color: var(--text-light);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-control {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            background: rgba(15, 23, 42, 0.7);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            color: var(--text-light);
+            outline: none;
+        }
+        
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .form-text {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .result-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            display: none;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .result-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .result-content {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            padding: 1.5rem;
+            min-height: 150px;
+            border: 1px solid var(--border-color);
+            line-height: 1.6;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            width: 3rem;
+            height: 3rem;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .alert {
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .btn-secondary {
+            background: rgba(148, 163, 184, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-light);
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(148, 163, 184, 0.3);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .nav-tabs .nav-link {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .tab-content {
+                padding: 1rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 2rem 1rem;
+            }
+            
+            .hero-title {
+                font-size: 1.75rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .nav-tabs .nav-link {
+                flex: 1 0 auto;
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container-main">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <a class="navbar-brand" href="#">
+                    <i class="bi bi-robot"></i>
+                    <span>AI Summarizer</span>
+                </a>
+                <div class="navbar-nav">
+                    <a class="nav-link" href="{% url 'logout' %}">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container-main">
+            <h1 class="hero-title">Offline AI Text Summarization</h1>
+            <p class="hero-subtitle">Summarize text, documents, messages, and emails locally with advanced AI. No internet required after initial setup. Your data never leaves your computer.</p>
+        </div>
+    </section>
+    
+    <div class="container-main">
+        <!-- Features Grid -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <h3 class="feature-title">100% Offline</h3>
+                <p class="feature-description">All processing happens locally on your machine. No data is sent to external servers.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-lightning"></i>
+                </div>
+                <h3 class="feature-title">Fast Processing</h3>
+                <p class="feature-description">Optimized for performance with GPU acceleration support and efficient text chunking.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <h3 class="feature-title">Multiple Formats</h3>
+                <p class="feature-description">Supports plain text, PDF documents, Word files, messages, and emails.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-stars"></i>
+                </div>
+                <h3 class="feature-title">AI-Powered</h3>
+                <p class="feature-description">Powered by Facebook's BART-Large-CNN model for high-quality summarization.</p>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="inputTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="text-tab" data-bs-toggle="tab" data-bs-target="#text" type="button" role="tab" aria-controls="text" aria-selected="true">
+                            <i class="bi bi-fonts"></i> Text
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="file-tab" data-bs-toggle="tab" data-bs-target="#file" type="button" role="tab" aria-controls="file" aria-selected="false">
+                            <i class="bi bi-file-earmark-arrow-up"></i> Document
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="message-tab" data-bs-toggle="tab" data-bs-target="#message" type="button" role="tab" aria-controls="message" aria-selected="false">
+                            <i class="bi bi-chat-dots"></i> Message
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="email-tab" data-bs-toggle="tab" data-bs-target="#email" type="button" role="tab" aria-controls="email" aria-selected="false">
+                            <i class="bi bi-envelope"></i> Email
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="tab-content" id="inputTabsContent">
+                <!-- Text Tab -->
+                <div class="tab-pane fade show active" id="text" role="tabpanel" aria-labelledby="text-tab">
+                    <div class="form-group">
+                        <label for="textInput" class="form-label">
+                            <i class="bi bi-fonts"></i> Enter text to summarize
+                        </label>
+                        <textarea class="form-control" id="textInput" rows="6" placeholder="Paste your long text here..."></textarea>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="summarizeText()">
+                        <i class="bi bi-magic"></i> Summarize Text
+                    </button>
+                </div>
+                
+                <!-- File Tab -->
+                <div class="tab-pane fade" id="file" role="tabpanel" aria-labelledby="file-tab">
+                    <div class="form-group">
+                        <label for="fileInput" class="form-label">
+                            <i class="bi bi-file-earmark-arrow-up"></i> Upload PDF or DOCX file
+                        </label>
+                        <input class="form-control" type="file" id="fileInput" accept=".pdf,.docx">
+                        <div class="form-text">Supported formats: PDF (.pdf) and Word Documents (.docx)</div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="summarizeFile()">
+                        <i class="bi bi-file-earmark-text"></i> Summarize Document
+                    </button>
+                </div>
+                
+                <!-- Message Tab -->
+                <div class="tab-pane fade" id="message" role="tabpanel" aria-labelledby="message-tab">
+                    <div class="form-group">
+                        <label for="messageInput" class="form-label">
+                            <i class="bi bi-chat-dots"></i> Enter message to summarize
+                        </label>
+                        <textarea class="form-control" id="messageInput" rows="6" placeholder="Paste your message content here..."></textarea>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="summarizeMessage()">
+                        <i class="bi bi-chat-dots"></i> Summarize Message
+                    </button>
+                </div>
+                
+                <!-- Email Tab -->
+                <div class="tab-pane fade" id="email" role="tabpanel" aria-labelledby="email-tab">
+                    <div class="form-group">
+                        <label for="emailSubject" class="form-label">
+                            <i class="bi bi-envelope"></i> Email Subject
+                        </label>
+                        <input type="text" class="form-control" id="emailSubject" placeholder="Enter email subject...">
+                    </div>
+                    <div class="form-group">
+                        <label for="emailBody" class="form-label">
+                            <i class="bi bi-envelope-open"></i> Email Body
+                        </label>
+                        <textarea class="form-control" id="emailBody" rows="5" placeholder="Paste your email content here..."></textarea>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="summarizeEmail()">
+                        <i class="bi bi-envelope"></i> Summarize Email
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading Indicator -->
+        <div class="loading" id="loadingIndicator">
+            <div class="spinner"></div>
+            <p>Processing your request... This may take a moment.</p>
+        </div>
+        
+        <!-- Results Section -->
+        <div class="result-section" id="resultsCard">
+            <div class="result-header">
+                <h3 class="result-title"><i class="bi bi-file-earmark-text"></i> Summary Result</h3>
+                <button class="btn-secondary" onclick="copyToClipboard()">
+                    <i class="bi bi-clipboard"></i> Copy to Clipboard
+                </button>
+            </div>
+            <div class="result-content" id="resultBox">
+                <!-- Summary will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Show loading indicator
+        function showLoading() {
+            document.getElementById('loadingIndicator').style.display = 'block';
+            document.getElementById('resultsCard').style.display = 'none';
+        }
+        
+        // Hide loading indicator
+        function hideLoading() {
+            document.getElementById('loadingIndicator').style.display = 'none';
+        }
+        
+        // Display result
+        function displayResult(result) {
+            document.getElementById('resultBox').innerText = result;
+            document.getElementById('resultsCard').style.display = 'block';
+            hideLoading();
+        }
+        
+        // Display error
+        function displayError(error) {
+            document.getElementById('resultBox').innerHTML = `<div class="alert alert-danger">${error}</div>`;
+            document.getElementById('resultsCard').style.display = 'block';
+            hideLoading();
+        }
+        
+        // Copy to clipboard
+        function copyToClipboard() {
+            const resultText = document.getElementById('resultBox').innerText;
+            navigator.clipboard.writeText(resultText).then(() => {
+                // Show confirmation
+                const originalText = event.target.innerHTML;
+                event.target.innerHTML = '<i class="bi bi-check"></i> Copied!';
+                setTimeout(() => {
+                    event.target.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+        
+        // Summarize text
+        function summarizeText() {
+            const text = document.getElementById('textInput').value.trim();
+            
+            if (!text) {
+                displayError('Please enter some text to summarize.');
+                return;
+            }
+            
+            showLoading();
+            
+            fetch('/summarize/text/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({text: text})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    displayError(data.error);
+                } else {
+                    displayResult(data.summary);
+                }
+            })
+            .catch(error => {
+                displayError('An error occurred while processing your request.');
+                console.error('Error:', error);
+            });
+        }
+        
+        // Summarize file
+        function summarizeFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                displayError('Please select a file to summarize.');
+                return;
+            }
+            
+            // Check file type
+            const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+            if (!allowedTypes.includes(file.type)) {
+                displayError('Please upload a PDF or DOCX file.');
+                return;
+            }
+            
+            showLoading();
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            fetch('/summarize/file/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    displayError(data.error);
+                } else {
+                    displayResult(data.summary);
+                }
+            })
+            .catch(error => {
+                displayError('An error occurred while processing your request.');
+                console.error('Error:', error);
+            });
+        }
+        
+        // Summarize message
+        function summarizeMessage() {
+            const message = document.getElementById('messageInput').value.trim();
+            
+            if (!message) {
+                displayError('Please enter a message to summarize.');
+                return;
+            }
+            
+            showLoading();
+            
+            fetch('/summarize/text/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({text: message})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    displayError(data.error);
+                } else {
+                    displayResult(data.summary);
+                }
+            })
+            .catch(error => {
+                displayError('An error occurred while processing your request.');
+                console.error('Error:', error);
+            });
+        }
+        
+        // Summarize email
+        function summarizeEmail() {
+            const subject = document.getElementById('emailSubject').value.trim();
+            const body = document.getElementById('emailBody').value.trim();
+            
+            if (!body) {
+                displayError('Please enter email content to summarize.');
+                return;
+            }
+            
+            // Combine subject and body for summarization
+            const emailContent = subject ? `Subject: ${subject}\n\n${body}` : body;
+            
+            showLoading();
+            
+            fetch('/summarize/text/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({text: emailContent})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    displayError(data.error);
+                } else {
+                    displayResult(data.summary);
+                }
+            })
+            .catch(error => {
+                displayError('An error occurred while processing your request.');
+                console.error('Error:', error);
+            });
+        }
+        
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+</html>
