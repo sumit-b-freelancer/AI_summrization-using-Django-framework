@@ -41,9 +41,9 @@ A Django web application that summarizes text, documents, and YouTube videos usi
 ## Usage
 
 1. Start the development server:
-   ```bash
-   python manage.py runserver
    ```
+   python manage.py runserver
+   ```bash
 
 2. Open your browser and navigate to `http://127.0.0.1:8000`
 
